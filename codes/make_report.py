@@ -523,6 +523,8 @@ Table~\ref{tab:q3cases} lists the selected-pipeline result for every cross-valid
             print(result.stderr[-2000:])
             raise SystemExit("pdflatex failed")
     shutil.copyfile(REPORT_DIR / "report.pdf", ROOT / REPORT_NAME)
+    for suffix in (".aux", ".log", ".out"):
+        (REPORT_DIR / f"report{suffix}").unlink(missing_ok=True)
     print(f"wrote {REPORT_NAME}")
 
 
