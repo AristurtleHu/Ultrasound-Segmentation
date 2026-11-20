@@ -1,0 +1,5 @@
+case_id,subject_id,image_file
+test01,test_subject01,images/test01_image.png
+test02,test_subject01,images/test02_image.png
+test03,test_subject02,images/test03_image.png
+test04,test_subject02,images/test04_image.png
