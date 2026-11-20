@@ -77,21 +77,21 @@ def image_features(image_path: str) -> dict:
 
 def case_features(image_path: str, mask_path: str) -> dict:
     """Normalised centroid and area fraction of a labelled training mask."""
-    gray = load_gray(image_path)
+    features = image_features(image_path)
     mask = load_mask(mask_path)
-    roi, (y0, y1, x0, x1) = tissue_roi(gray)
+    roi = features["roi"]
+    y0, y1, x0, x1 = features["bbox"]
     ys, xs = np.nonzero(mask)
-    centroid = np.array(
-        [(ys.mean() - y0) / (y1 - y0), (xs.mean() - x0) / (x1 - x0)]
+    features.update(
+        {
+            "centroid": np.array(
+                [(ys.mean() - y0) / (y1 - y0), (xs.mean() - x0) / (x1 - x0)]
+            ),
+            "area": float(mask.sum() / roi.sum()),
+            "mask": mask,
+        }
     )
-    return {
-        "centroid": centroid,
-        "area": float(mask.sum() / roi.sum()),
-        "image": gray,
-        "mask": mask,
-        "roi": roi,
-        "bbox": (y0, y1, x0, x1),
-    }
+    return features
 
 
 def fit_priors(features: list[dict]) -> dict:

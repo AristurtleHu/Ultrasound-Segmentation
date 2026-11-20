@@ -70,8 +70,6 @@ def main() -> None:
     edges_by_combo = {}
     regions_by_combo = {}
     for sigma in SIGMAS:
-        smoothed = gaussian(gray, sigma=sigma)
-        gradient = sobel(smoothed)
         for low, high in THRESHOLDS:
             edges = canny(gray, sigma=sigma, low_threshold=low, high_threshold=high)
             _, _, region = region_from_edges(edges)
@@ -89,7 +87,7 @@ def main() -> None:
                     "region_pixels": int(region.sum()),
                 }
             )
-            edges_by_combo[(sigma, low, high)] = (gradient, edges)
+            edges_by_combo[(sigma, low, high)] = edges
             regions_by_combo[(sigma, low, high)] = region
     write_rows("results/q1_metrics.csv", rows)
 
@@ -123,7 +121,7 @@ def main() -> None:
     fig, axes = plt.subplots(3, 3, figsize=(8.4, 8.0))
     for ax, sigma in zip(axes, SIGMAS):
         for j, (low, high) in enumerate(THRESHOLDS):
-            edges = edges_by_combo[(sigma, low, high)][1]
+            edges = edges_by_combo[(sigma, low, high)]
             ax[j].imshow(edges, cmap="gray", vmin=0, vmax=1)
             ax[j].set_title(f"sigma={sigma}, ({low}, {high})")
             ax[j].axis("off")
@@ -143,16 +141,6 @@ def main() -> None:
     fig.suptitle("Reference (green) and predicted (red) boundaries", y=0.995)
     fig.tight_layout()
     fig.savefig(IMAGE_DIR / "q1_masks.png")
-    plt.close(fig)
-
-    # --- Figure: selected result at full size. -------------------------------
-    fig, axes = plt.subplots(1, 2, figsize=(8.0, 4.8))
-    overlay(axes[0], gray, reference, colors=("lime",))
-    axes[0].set_title("course reference")
-    overlay(axes[1], gray, reference, regions_by_combo[(2.0, 0.05, 0.12)], colors=("lime", "red"))
-    axes[1].set_title("selected result, sigma=2.0, (0.05, 0.12)")
-    fig.tight_layout()
-    fig.savefig(IMAGE_DIR / "q1_selected.png")
     plt.close(fig)
 
     for row in rows:

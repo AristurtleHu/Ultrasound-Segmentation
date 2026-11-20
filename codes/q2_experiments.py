@@ -2,7 +2,7 @@
 
 Run from the repository root::
 
-    python codes/q2_chan_vese_experiments.py
+    python codes/q2_experiments.py
 
 The supplied solver in ``codes/q2_chan_vese.py`` is used without modification.
 For every initialization and mu the script records global Dice, per-lake
@@ -17,7 +17,6 @@ import numpy as np
 
 from common import (
     IMAGE_DIR,
-    RESULT_DIR,
     component_count,
     components_sorted,
     dice,
@@ -84,15 +83,6 @@ def main() -> None:
             )
     write_rows("results/q2_metrics.csv", rows)
 
-    # --- Figure: supplied initializations. -----------------------------------
-    fig, axes = plt.subplots(1, 4, figsize=(11.0, 3.4))
-    for ax, (number, name, path) in zip(axes, INITIALIZATIONS):
-        overlay(ax, image, load_mask(path), colors=("cyan",))
-        ax.set_title(f"{number}. {name}")
-    fig.tight_layout()
-    fig.savefig(IMAGE_DIR / "q2_initializations.png")
-    plt.close(fig)
-
     # --- Figure: final masks in a common 4 x 3 layout. ------------------------
     fig, axes = plt.subplots(len(INITIALIZATIONS), len(MUS), figsize=(9.6, 12.2))
     for i, (number, name, _) in enumerate(INITIALIZATIONS):
@@ -107,7 +97,7 @@ def main() -> None:
     # --- Figure: representative contour evolution. ----------------------------
     number, mu = REPRESENTATIVE
     initial = load_mask(dict((n, p) for n, _, p in INITIALIZATIONS)[number])
-    snapshots, history = segment_water_evolution(image, initial, mu)
+    snapshots, _ = segment_water_evolution(image, initial, mu)
     fig, axes = plt.subplots(1, len(snapshots), figsize=(15.0, 3.4))
     for ax, (iteration, water) in zip(axes, snapshots):
         overlay(ax, image, reference, water, colors=("lime", "red"))
@@ -130,20 +120,6 @@ def main() -> None:
     axes[-1].legend(frameon=False, fontsize=7)
     fig.tight_layout()
     fig.savefig(IMAGE_DIR / "q2_energy.png")
-    plt.close(fig)
-
-    # --- Figure: representative per-lake behaviour. ---------------------------
-    fig, axes = plt.subplots(2, 2, figsize=(9.0, 7.0))
-    selected = [(1, 0.05), (1, 0.25), (3, 0.10), (4, 0.10)]
-    for ax, (number, mu) in zip(axes.ravel(), selected):
-        overlay(ax, image, reference, masks[(number, mu)], colors=("lime", "red"))
-        row = next(r for r in rows if r["initialization"] == number and r["mu"] == mu)
-        ax.set_title(
-            f"{row['init_name']}, mu={mu:.2f}: Dice={row['global_dice']:.3f}, "
-            f"components={int(row['components'])}"
-        )
-    fig.tight_layout()
-    fig.savefig(IMAGE_DIR / "q2_representative.png")
     plt.close(fig)
 
 
