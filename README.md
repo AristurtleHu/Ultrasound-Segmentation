@@ -31,7 +31,7 @@ reported runs must keep the default `segment_water` settings.
 
 The thyroid-ultrasound images are already displayed in the required orientation. Keep `data/q3/cv/folds.csv` unchanged, preserve each image's native size, and save the four majority-vote masks in `predictions/q3_held_out/` as binary PNG files with values 0 and 255. Name them `test01_mask.png`, `test02_mask.png`, `test03_mask.png`, and `test04_mask.png`; see `data/q3/README.md` for details.
 
-Submit `EE180-ID-Name-hw3.zip` containing `codes/`, `image/`, `predictions/q3_held_out/`, and `report-ID-Name-hw3.pdf`.
+Submit `EE180-2023533030-renyi_yang-hw3.zip` containing `codes/`, `image/`, `predictions/q3_held_out/`, and `report-2023533030-renyi_yang-hw3.pdf`.
 
 ## Reproduction (completed homework)
 
@@ -42,7 +42,6 @@ Pillow (`codes/requirements.txt`).  From the repository root run:
 python codes/q1_edges.py        # Q1 metrics, edge maps, masks, stage figure
 python codes/q2_experiments.py  # Q2 twelve runs, metrics, evolution/energy
 python codes/q3_thyroid.py      # Q3 folds, held-out masks, agreement figure
-python codes/make_report.py     # build report-ID-Name-hw3.pdf
 python codes/test_common.py     # optional metric self-check
 ```
 

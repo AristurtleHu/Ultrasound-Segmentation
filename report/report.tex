@@ -299,12 +299,11 @@ The repository keeps the supplied directory structure. From the repository root:
 python codes/q1_edges.py
 python codes/q2_experiments.py
 python codes/q3_thyroid.py
-python codes/make_report.py
 \end{verbatim}
-The scripts use relative paths, write figures to \texttt{image/}, metrics to \texttt{results/}, and the four final masks to \texttt{predictions/q3\_held\_out/}. The environment used Python~3.14 with NumPy, SciPy, scikit-image, Matplotlib and Pillow; \texttt{codes/requirements.txt} lists the packages. The Q2 solver is the supplied \texttt{codes/q2\_chan\_vese.py} and is not modified. The submitted masks are single-channel PNGs with values 0 and 255 and the native image sizes.
+The scripts use relative paths, write figures to \texttt{image/}, metrics to \texttt{results/}, and the four final masks to \texttt{predictions/q3\_held\_out/}. The report source is kept in \texttt{report/report.tex}. The environment used Python~3.14 with NumPy, SciPy, scikit-image, Matplotlib and Pillow; \texttt{codes/requirements.txt} lists the packages. The Q2 solver is the supplied \texttt{codes/q2\_chan\_vese.py} and is not modified. The submitted masks are single-channel PNGs with values 0 and 255 and the native image sizes.
 
 \section{Conclusion}
-Question~1 shows that a large Gaussian scale with low absolute Canny thresholds gives the best sea-star region (Dice 0.946, boundary $F_1$ 0.973), because it suppresses spines and texture while retaining a closed silhouette. Question~2 shows a clear trade-off between initialization topology and contour-length regularization: size-adapted disks give the best global Dice, while a connected envelope recovers all lakes but keeps land bridges. Question~3 shows that a traditional intensity-class pipeline with fold-specific shape priors and an optional edge-weighted active contour is workable but sensitive to low-contrast glands; the selected pipelines reach mean cross-validation Dice 0.619 with no empty predictions, and the five-pipeline majority vote produces the four submitted held-out masks.
+Question~1 shows that a large Gaussian scale with low absolute Canny thresholds gives the best sea-star region (Dice 0.946, boundary $F_1$ 0.973), because it suppresses spines and texture while retaining a closed silhouette. Question~2 shows a clear trade-off between initialization topology and contour-length regularization: size-adapted disks give the best global Dice, while a connected envelope recovers all lakes but keeps land bridges. Question~3 shows that a traditional intensity-class pipeline with fold-specific shape priors and an optional edge-weighted active contour is workable but sensitive to low-contrast glands; the selected pipelines reach mean cross-validation Dice 0.616 with no empty predictions, and the five-pipeline majority vote produces the four submitted held-out masks.
 
 \appendix
 \section{Per-case cross-validation results}
