@@ -48,8 +48,8 @@ python codes/test_common.py     # optional metric self-check
 
 Outputs are written to `results/` (CSV tables and fold predictions),
 `image/` (report figures), and `predictions/q3_held_out/` (four binary masks
-with values 0 and 255 at native size).  The report placeholder
-`report-ID-Name-hw3.pdf` should be renamed with the student's ID and name
-before submission; the same applies to the ZIP archive name.
+with values 0 and 255 at native size).  The compiled report is
+`report-2023533030-renyi_yang-hw3.pdf`; the submission archive is
+`EE180-2023533030-renyi_yang-hw3.zip`.
 
 The metric self-check can be run without any data: `python codes/test_common.py`.

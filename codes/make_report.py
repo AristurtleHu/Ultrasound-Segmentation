@@ -18,6 +18,9 @@ import numpy as np
 from common import RESULT_DIR, ROOT, read_rows
 
 REPORT_DIR = ROOT / "report"
+STUDENT_ID = "2023533030"
+STUDENT_NAME = "Renyi Yang"
+REPORT_NAME = f"report-{STUDENT_ID}-{STUDENT_NAME.lower().replace(' ', '_')}-hw3.pdf"
 
 
 def table_q1(rows: list[dict]) -> str:
@@ -259,7 +262,7 @@ def main() -> None:
 \newcommand{\M}{\mathcal{M}}
 
 \title{\vspace{-1.2cm}EE180 Fall Homework 3\\Edge-Based, Region-Based, and Traditional Ultrasound Segmentation}
-\author{Name: \underline{\hspace{4cm}} \quad ID: \underline{\hspace{3cm}}}
+\author{Name: Renyi Yang \quad ID: 2023533030}
 \date{}
 
 \begin{document}
@@ -519,8 +522,8 @@ Table~\ref{tab:q3cases} lists the selected-pipeline result for every cross-valid
             print(result.stdout[-4000:])
             print(result.stderr[-2000:])
             raise SystemExit("pdflatex failed")
-    shutil.copyfile(REPORT_DIR / "report.pdf", ROOT / "report-ID-Name-hw3.pdf")
-    print("wrote report-ID-Name-hw3.pdf")
+    shutil.copyfile(REPORT_DIR / "report.pdf", ROOT / REPORT_NAME)
+    print(f"wrote {REPORT_NAME}")
 
 
 if __name__ == "__main__":
