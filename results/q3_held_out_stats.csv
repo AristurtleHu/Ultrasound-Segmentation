@@ -1,0 +1,5 @@
+case_id,shape_h,shape_w,ensemble_foreground_percent,vote5_percent,vote4_percent,vote3_percent,vote2_percent,vote1_percent
+test01,242,251,7.155,2.417,4.442,0.296,0.244,3.88
+test02,242,251,16.672,8.948,7.01,0.714,0.005,8.278
+test03,266,246,11.558,0.018,7.27,4.27,0.003,15.047
+test04,266,246,6.553,4.177,2.169,0.208,0.596,6.133
