@@ -177,9 +177,19 @@ def validation_metrics(pred: np.ndarray, ref: np.ndarray) -> tuple[float, float 
     return dice(pred, ref), nhd95(pred, ref)
 
 
-def selection_key(mean_dice: float, median_nhd: float | None, failures: int) -> tuple:
-    """Sort key implementing the stated rule: failures, Dice, then nHD95."""
-    return (failures, -round(mean_dice, 4), np.inf if median_nhd is None else median_nhd)
+def select_config(fold_results: dict) -> tuple:
+    """Apply the stated rule: failures, mean Dice (0.01 band), then nHD95."""
+    failures = min(value[2] for value in fold_results.values())
+    pool = {config: value for config, value in fold_results.items() if value[2] == failures}
+    best_dice = max(value[0] for value in pool.values())
+    pool = {config: value for config, value in pool.items() if best_dice - value[0] < 0.01}
+    return min(
+        pool,
+        key=lambda config: (
+            np.inf if pool[config][1] is None else pool[config][1],
+            -pool[config][0],
+        ),
+    )
 
 
 def main() -> None:
@@ -251,9 +261,7 @@ def main() -> None:
                     "selected": 0,
                 }
             )
-        best = min(
-            CANDIDATES, key=lambda config: selection_key(*fold_results[config])
-        )
+        best = select_config(fold_results)
         selected[fold] = best
         for row in aggregate_rows:
             if (
@@ -267,30 +275,48 @@ def main() -> None:
     write_rows("results/q3_cv_cases.csv", case_rows)
 
     # --- Figures: block diagram and stage illustration. ----------------------
-    fig, ax = plt.subplots(figsize=(12.5, 3.2))
+    from matplotlib.patches import FancyBboxPatch
+
+    fig, ax = plt.subplots(figsize=(7.8, 6.4))
     ax.axis("off")
     steps = [
-        "input\n8-bit US",
+        "input\n8-bit ultrasound",
         "3x3 median\nspeckle suppression",
-        "tissue ROI\nremove padding",
-        "Gaussian\nsmoothing sigma",
+        "tissue ROI\nremove black padding",
+        "Gaussian smoothing\nscale sigma",
         "multi-Otsu\nintensity classes",
         "prior-guided\nclass selection",
         "geodesic active\ncontour refinement",
         "fill holes\nkeep component",
         "binary mask\nnative size",
     ]
-    for i, text in enumerate(steps):
-        x = i * 1.35
-        color = "#dbeafe" if i not in (5,) else "#fef3c7"
+    coords = [(0.0, 3.6), (2.45, 3.6), (4.9, 3.6), (4.9, 1.8), (2.45, 1.8), (0.0, 1.8), (0.0, 0.0), (2.45, 0.0), (4.9, 0.0)]
+    width, height = 2.0, 0.9
+    for i, (text, (x, y)) in enumerate(zip(steps, coords)):
+        color = "#fde68a" if i == 5 else "#dbeafe"
         ax.add_patch(
-            plt.Rectangle((x, 0.25), 1.12, 0.5, facecolor=color, edgecolor="#1f2937", linewidth=0.9)
+            FancyBboxPatch(
+                (x, y), width, height,
+                boxstyle="round,pad=0.02,rounding_size=0.08",
+                facecolor=color, edgecolor="#1f2937", linewidth=1.0,
+            )
         )
-        ax.text(x + 0.56, 0.5, text, ha="center", va="center", fontsize=7.6)
-        if i < len(steps) - 1:
-            ax.annotate("", xy=(x + 1.32, 0.5), xytext=(x + 1.13, 0.5), arrowprops=dict(arrowstyle="->", lw=0.9))
-    ax.set_xlim(-0.05, len(steps) * 1.35)
-    ax.set_ylim(0, 1)
+        ax.text(x + width / 2, y + height / 2, text, ha="center", va="center", fontsize=9.2)
+
+    def arrow(start, end):
+        ax.annotate("", xy=end, xytext=start, arrowprops=dict(arrowstyle="->", lw=1.1, color="#1f2937"))
+
+    arrow((0.0 + width, 3.6 + height / 2), (2.45, 3.6 + height / 2))
+    arrow((2.45 + width, 3.6 + height / 2), (4.9, 3.6 + height / 2))
+    arrow((4.9 + width / 2, 3.6), (4.9 + width / 2, 1.8 + height))
+    arrow((4.9, 1.8 + height / 2), (2.45 + width, 1.8 + height / 2))
+    arrow((2.45, 1.8 + height / 2), (0.0 + width, 1.8 + height / 2))
+    arrow((0.0 + width / 2, 1.8), (0.0 + width / 2, 0.0 + height))
+    arrow((0.0 + width, 0.0 + height / 2), (2.45, 0.0 + height / 2))
+    arrow((2.45 + width, 0.0 + height / 2), (4.9, 0.0 + height / 2))
+
+    ax.set_xlim(-0.2, 7.1)
+    ax.set_ylim(-0.2, 4.8)
     fig.tight_layout()
     fig.savefig(IMAGE_DIR / "q3_block_diagram.png")
     plt.close(fig)
@@ -324,8 +350,23 @@ def main() -> None:
     plt.close(fig)
 
     # --- Cross-validation overview. ------------------------------------------
-    fig, axes = plt.subplots(4, 5, figsize=(14.0, 11.6))
-    for ax, row in zip(axes.ravel(), cv_rows):
+    worst_cases = []
+    best_cases = []
+    for fold in folds:
+        config = selected[fold]
+        fold_cases = [
+            row
+            for row in case_rows
+            if int(row["fold"]) == fold
+            and (row["sigma"], int(row["classes"]), row["weight"], int(row["refine"])) == config
+        ]
+        fold_cases.sort(key=lambda row: row["dice"])
+        worst_cases.append(fold_cases[0])
+        best_cases.append(fold_cases[-1])
+    chosen = worst_cases + best_cases
+
+    fig, axes = plt.subplots(2, 5, figsize=(13.5, 5.9))
+    for ax, row in zip(axes.ravel(), chosen):
         fold = int(row["fold"])
         sigma, n_classes, weight, refine = selected[fold]
         prior = fit_priors(
@@ -335,10 +376,10 @@ def main() -> None:
         mask, _, _ = segment(feature["image"], prior, sigma, n_classes, weight, refine)
         overlay(ax, feature["image"], feature["mask"], mask, colors=("lime", "red"))
         ax.set_title(
-            f"{row['case_id']} (fold {fold}), Dice={dice(mask, feature['mask']):.2f}",
-            fontsize=7.5,
+            f"{row['case_id']} (fold {fold})\nDice={dice(mask, feature['mask']):.2f}",
+            fontsize=8.5,
         )
-    fig.suptitle("Selected fold pipelines on their validation images (green reference, red prediction)", y=0.995)
+    fig.suptitle("Best and worst selected-pipeline validation case in each fold", y=1.01)
     fig.tight_layout()
     fig.savefig(IMAGE_DIR / "q3_cv_overview.png")
     plt.close(fig)
@@ -379,8 +420,8 @@ def main() -> None:
                 "vote5_percent": round(100.0 * float((vote == 5).mean()), 3),
                 "vote4_percent": round(100.0 * float((vote == 4).mean()), 3),
                 "vote3_percent": round(100.0 * float((vote == 3).mean()), 3),
-                "vote2_percent": round(100.0 * float((vote == 2).mean()), 3),
-                "vote1_percent": round(100.0 * float((vote == 1).mean()), 3),
+                "vote12_percent": round(100.0 * float((vote <= 2).mean() - (vote == 0).mean()), 3),
+                "vote0_percent": round(100.0 * float((vote == 0).mean()), 3),
             }
         )
         print(
