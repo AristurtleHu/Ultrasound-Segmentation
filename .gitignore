@@ -4,3 +4,4 @@ __pycache__/
 *.log
 *.out
 *.zip
+report/report.pdf
