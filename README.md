@@ -32,3 +32,24 @@ reported runs must keep the default `segment_water` settings.
 The thyroid-ultrasound images are already displayed in the required orientation. Keep `data/q3/cv/folds.csv` unchanged, preserve each image's native size, and save the four majority-vote masks in `predictions/q3_held_out/` as binary PNG files with values 0 and 255. Name them `test01_mask.png`, `test02_mask.png`, `test03_mask.png`, and `test04_mask.png`; see `data/q3/README.md` for details.
 
 Submit `EE180-ID-Name-hw3.zip` containing `codes/`, `image/`, `predictions/q3_held_out/`, and `report-ID-Name-hw3.pdf`.
+
+## Reproduction (completed homework)
+
+Environment: Python 3.14 with NumPy, SciPy, scikit-image, Matplotlib and
+Pillow (`codes/requirements.txt`).  From the repository root run:
+
+```text
+python codes/q1_edges.py        # Q1 metrics, edge maps, masks, stage figure
+python codes/q2_experiments.py  # Q2 twelve runs, metrics, evolution/energy
+python codes/q3_thyroid.py      # Q3 folds, held-out masks, agreement figure
+python codes/make_report.py     # build report-ID-Name-hw3.pdf
+python codes/test_common.py     # optional metric self-check
+```
+
+Outputs are written to `results/` (CSV tables and fold predictions),
+`image/` (report figures), and `predictions/q3_held_out/` (four binary masks
+with values 0 and 255 at native size).  The report placeholder
+`report-ID-Name-hw3.pdf` should be renamed with the student's ID and name
+before submission; the same applies to the ZIP archive name.
+
+The metric self-check can be run without any data: `python codes/test_common.py`.
